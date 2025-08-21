@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 20px 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      padding: 10px;
+      background-color: #0077ff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #005fcc;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      padding: 10px;
+      border-bottom: 1px solid #ccc;
+      display: flex;
+      justify-content: space-between;
+    }
+    li button {
+      background-color: #ff4d4d;
+      padding: 5px 10px;
+    }
+    li button:hover {
+      background-color: #cc0000;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Student Management System</h1>
+
+    <form id="studentForm">
+      <input type="text" id="name" placeholder="Name" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="text" id="department" placeholder="Department" required>
+      <input type="text" id="year" placeholder="Year" required>
+      <button type="submit">Add Student</button>
+    </form>
+
+    <h2>Student List</h2>
+    <ul id="studentList"></ul>
+  </div>
+
+  <script>
+    const apiUrl = "http://localhost:5000/students";
+    const studentForm = document.getElementById("studentForm");
+    const studentList = document.getElementById("studentList");
+
+    // Load students
+    async function loadStudents() {
+      try {
+        const res = await fetch(apiUrl);
+        const students = await res.json();
+        studentList.innerHTML = "";
+        students.forEach(s => {
+          const li = document.createElement("li");
+          li.textContent = `${s.name} - ${s.email} - ${s.department} - ${s.year}`;
+
+          // Delete button
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "Delete";
+          delBtn.onclick = async () => {
+            await fetch(`${apiUrl}/${s._id}`, { method: "DELETE" });
+            loadStudents();
+          };
+
+          li.appendChild(delBtn);
+          studentList.appendChild(li);
+        });
+      } catch (err) {
+        console.error("Error loading students:", err);
+      }
+    }
+
+    loadStudents();
+
+    // Add student
+    studentForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const student = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        department: document.getElementById("department").value,
+        year: document.getElementById("year").value
+      };
+
+      try {
+        await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(student),
+        });
+
+        studentForm.reset();
+        loadStudents();
+      } catch (err) {
+        console.error("Error adding student:", err);
+      }
+    });
+  </script>
+</body>
+</html>
